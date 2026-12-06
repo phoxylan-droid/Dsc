@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Academic Shield Emblem Outer Ring in Warm Gold -->
+    <path
+        android:fillColor="#FFD4AF37"
+        android:pathData="M54,23L79,32V52C79,68.5 68.2,81.4 54,86C39.8,81.4 29,68.5 29,52V32L54,23Z" />
+    <!-- Inner Obsidian Shield Core -->
+    <path
+        android:fillColor="#FF12141A"
+        android:pathData="M54,27.5L74.5,35V52C74.5,65.8 65.5,76.7 54,81C42.5,76.7 33.5,65.8 33.5,52V35L54,27.5Z" />
+    <!-- Bold Gold Graduation Cap Crown -->
+    <path
+        android:fillColor="#FFF0C95A"
+        android:pathData="M54,37L36,46.5L54,56L72,46.5L54,37Z" />
+    <!-- Cap Base -->
+    <path
+        android:fillColor="#FFD4AF37"
+        android:pathData="M43,53.5V62.5C43,66 47.9,69 54,69C60.1,69 65,66 65,62.5V53.5L54,59.3L43,53.5Z" />
+    <!-- Tassel -->
+    <path
+        android:fillColor="#FFF0C95A"
+        android:pathData="M68,48.6V61H71V47L68,48.6Z" />
+</vector>

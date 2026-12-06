@@ -1,0 +1,608 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOwnerByEmail() {
+      return isSignedIn() &&
+             'email' in request.auth.token &&
+             'email_verified' in request.auth.token &&
+             request.auth.token.email == 'seemamukati06@gmail.com' &&
+             request.auth.token.email_verified == true;
+    }
+
+    function isOwner() {
+      return isOwnerByEmail() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isActiveTeacher() {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/teachers/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.status == 'ACTIVE';
+    }
+
+    function isStaff() {
+      return isOwner() || isActiveTeacher();
+    }
+
+    function hasPermission(perm) {
+      return isOwner() ||
+             (isActiveTeacher() && perm in get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.permissions);
+    }
+
+    function hasStudentSession() {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'STUDENT' &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus == 'ACTIVE';
+    }
+
+    function studentClass() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.className;
+    }
+
+    function canStudentViewClass(targetClass) {
+      return hasStudentSession() && (targetClass == 'ALL' || targetClass == studentClass());
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt']) &&
+             data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt']) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserSession(data) {
+      return data.keys().hasAll(['uid', 'role', 'displayName', 'accountStatus', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['uid', 'role', 'studentId', 'username', 'displayName', 'email', 'className', 'batchName', 'accountStatus', 'createdAt', 'updatedAt']) &&
+             data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+             data.role in ['STUDENT', 'TEACHER', 'ADMIN'] &&
+             isOptionalString(data, 'studentId', 128) &&
+             isOptionalString(data, 'username', 64) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             isOptionalString(data, 'email', 160) &&
+             isOptionalString(data, 'className', 80) &&
+             isOptionalString(data, 'batchName', 80) &&
+             data.accountStatus in ['ACTIVE', 'SUSPENDED'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTeacher(data) {
+      return data.keys().hasAll(['fullName', 'email', 'subject', 'assignedClasses', 'assignedBatches', 'permissions', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['uid', 'fullName', 'email', 'subject', 'assignedClasses', 'assignedBatches', 'permissions', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+             isOptionalString(data, 'uid', 128) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+             data.subject is string && data.subject.size() <= 100 &&
+             data.assignedClasses is list && data.assignedClasses.size() <= 30 && (data.assignedClasses.size() == 0 || data.assignedClasses[0] is string) &&
+             data.assignedBatches is list && data.assignedBatches.size() <= 30 && (data.assignedBatches.size() == 0 || data.assignedBatches[0] is string) &&
+             data.permissions is list && data.permissions.size() <= 20 && (data.permissions.size() == 0 || data.permissions[0] is string) &&
+             data.status in ['ACTIVE', 'INACTIVE'] &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudent(data) {
+      return data.keys().hasAll(['fullName', 'fatherName', 'username', 'className', 'batchName', 'batchTiming', 'accountStatus', 'mustChangePassword', 'linkedUid', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['fullName', 'fatherName', 'username', 'schoolName', 'className', 'batchName', 'batchTiming', 'photoUrl', 'contactNumber', 'parentContactNumber', 'accountStatus', 'mustChangePassword', 'linkedUid', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.fatherName is string && data.fatherName.size() >= 2 && data.fatherName.size() <= 120 &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
+             isOptionalString(data, 'schoolName', 150) &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+             data.batchName is string && data.batchName.size() >= 1 && data.batchName.size() <= 80 &&
+             data.batchTiming is string && data.batchTiming.size() >= 1 && data.batchTiming.size() <= 120 &&
+             isOptionalString(data, 'photoUrl', 500) &&
+             isOptionalString(data, 'contactNumber', 32) &&
+             isOptionalString(data, 'parentContactNumber', 32) &&
+             data.accountStatus in ['ACTIVE', 'SUSPENDED'] &&
+             data.mustChangePassword is bool &&
+             data.linkedUid is string && data.linkedUid.size() <= 128 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudentPhoto(data) {
+      return data.keys().hasAll(['studentId', 'linkedUid', 'photoBase64', 'updatedBy', 'updatedAt']) &&
+             data.keys().hasOnly(['studentId', 'linkedUid', 'photoBase64', 'updatedBy', 'updatedAt']) &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.linkedUid is string && data.linkedUid.size() <= 128 &&
+             data.photoBase64 is string && data.photoBase64.size() <= 120000 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCredentialClaim(data) {
+      return data.keys().hasAll(['username', 'studentId', 'passwordHash', 'passwordSalt', 'claimedByUid', 'accountStatus', 'mustChangePassword', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['username', 'studentId', 'passwordHash', 'passwordSalt', 'claimedByUid', 'accountStatus', 'mustChangePassword', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.passwordHash is string && data.passwordHash.size() == 64 &&
+             data.passwordSalt is string && data.passwordSalt.size() >= 8 && data.passwordSalt.size() <= 64 &&
+             data.claimedByUid is string && data.claimedByUid.size() <= 128 &&
+             data.accountStatus in ['ACTIVE', 'SUSPENDED'] &&
+             data.mustChangePassword is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidClass(data) {
+      return data.keys().hasAll(['name', 'displayOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'description', 'displayOrder', 'status', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             isOptionalString(data, 'description', 300) &&
+             data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 1000 &&
+             data.status in ['ACTIVE', 'ARCHIVED'] &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBatch(data) {
+      return data.keys().hasAll(['batchName', 'className', 'teacherName', 'daysOfWeek', 'startTime', 'endTime', 'batchTiming', 'status', 'reminderMinutes', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['batchName', 'className', 'teacherName', 'daysOfWeek', 'startTime', 'endTime', 'batchTiming', 'room', 'status', 'reminderMinutes', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.batchName is string && data.batchName.size() >= 1 && data.batchName.size() <= 80 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.daysOfWeek is string && data.daysOfWeek.size() <= 120 &&
+             data.startTime is string && data.startTime.size() <= 40 &&
+             data.endTime is string && data.endTime.size() <= 40 &&
+             data.batchTiming is string && data.batchTiming.size() >= 1 && data.batchTiming.size() <= 120 &&
+             isOptionalString(data, 'room', 100) &&
+             data.status in ['ACTIVE', 'CANCELLED', 'PAUSED'] &&
+             data.reminderMinutes is list && data.reminderMinutes.size() <= 5 && (data.reminderMinutes.size() == 0 || data.reminderMinutes[0] is int) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTiming(data) {
+      return data.keys().hasAll(['targetClass', 'targetBatch', 'dateText', 'timingDisplay', 'teacherName', 'message', 'showInTicker', 'active', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['targetClass', 'targetBatch', 'dateText', 'startTime', 'endTime', 'timingDisplay', 'teacherName', 'message', 'showInTicker', 'active', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.dateText is string && data.dateText.size() >= 1 && data.dateText.size() <= 40 &&
+             isOptionalString(data, 'startTime', 40) &&
+             isOptionalString(data, 'endTime', 40) &&
+             data.timingDisplay is string && data.timingDisplay.size() >= 1 && data.timingDisplay.size() <= 120 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.message is string && data.message.size() <= 500 &&
+             data.showInTicker is bool &&
+             data.active is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLiveClass(data) {
+      return data.keys().hasAll(['title', 'targetClass', 'targetBatch', 'teacherName', 'scheduledDate', 'startTime', 'streamUrl', 'status', 'commentsEnabled', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'description', 'targetClass', 'targetBatch', 'teacherName', 'scheduledDate', 'startTime', 'endTime', 'streamUrl', 'status', 'commentsEnabled', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             isOptionalString(data, 'description', 600) &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 120 &&
+             data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 40 &&
+             data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 40 &&
+             isOptionalString(data, 'endTime', 40) &&
+             data.streamUrl is string && data.streamUrl.size() >= 4 && data.streamUrl.size() <= 500 &&
+             data.status in ['SCHEDULED', 'LIVE_NOW', 'COMPLETED', 'CANCELLED'] &&
+             data.commentsEnabled is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLiveClassComment(data) {
+      return data.keys().hasAll(['liveClassId', 'authorUid', 'authorName', 'authorRole', 'message', 'pinned', 'createdAt']) &&
+             data.keys().hasOnly(['liveClassId', 'authorUid', 'authorName', 'authorRole', 'message', 'pinned', 'createdAt']) &&
+             data.liveClassId is string && data.liveClassId.size() >= 1 && data.liveClassId.size() <= 128 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+             data.authorRole in ['STUDENT', 'TEACHER', 'ADMIN'] &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.pinned is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['title', 'subject', 'targetClass', 'targetBatch', 'chapter', 'fileUrl', 'fileType', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'subject', 'targetClass', 'targetBatch', 'chapter', 'description', 'fileUrl', 'fileType', 'fileName', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.chapter is string && data.chapter.size() <= 120 &&
+             isOptionalString(data, 'description', 600) &&
+             data.fileUrl is string && data.fileUrl.size() <= 500 &&
+             data.fileType is string && data.fileType.size() <= 40 &&
+             isOptionalString(data, 'fileName', 160) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVideo(data) {
+      return data.keys().hasAll(['title', 'subject', 'targetClass', 'targetBatch', 'chapter', 'videoUrl', 'provider', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'description', 'subject', 'targetClass', 'targetBatch', 'chapter', 'videoUrl', 'provider', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             isOptionalString(data, 'description', 600) &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.chapter is string && data.chapter.size() <= 120 &&
+             data.videoUrl is string && data.videoUrl.size() >= 4 && data.videoUrl.size() <= 500 &&
+             data.provider is string && data.provider.size() <= 60 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['title', 'description', 'noticeType', 'priority', 'targetClass', 'targetBatch', 'showInTicker', 'archived', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'description', 'noticeType', 'priority', 'targetClass', 'targetBatch', 'showInTicker', 'expiryDate', 'archived', 'createdBy', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 1000 &&
+             data.noticeType is string && data.noticeType.size() >= 1 && data.noticeType.size() <= 60 &&
+             data.priority in ['NORMAL', 'IMPORTANT', 'URGENT'] &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.showInTicker is bool &&
+             isOptionalString(data, 'expiryDate', 40) &&
+             data.archived is bool &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['targetClass', 'targetBatch', 'type', 'title', 'message', 'relatedSection', 'readByUids', 'deliveryStatus', 'createdBy', 'createdAt']) &&
+             data.keys().hasOnly(['targetClass', 'targetBatch', 'type', 'title', 'message', 'relatedSection', 'readByUids', 'deliveryStatus', 'createdBy', 'createdAt']) &&
+             data.targetClass is string && data.targetClass.size() >= 1 && data.targetClass.size() <= 80 &&
+             data.targetBatch is string && data.targetBatch.size() >= 1 && data.targetBatch.size() <= 80 &&
+             data.type is string && data.type.size() >= 1 && data.type.size() <= 60 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 600 &&
+             data.relatedSection is string && data.relatedSection.size() <= 60 &&
+             data.readByUids is list && data.readByUids.size() <= 200 && (data.readByUids.size() == 0 || data.readByUids[0] is string) &&
+             data.deliveryStatus is string && data.deliveryStatus.size() <= 40 &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'linkedUid', 'className', 'batchName', 'dateKey', 'status', 'markedBy', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['studentId', 'studentName', 'linkedUid', 'className', 'batchName', 'dateKey', 'status', 'markedBy', 'createdAt', 'updatedAt']) &&
+             data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 120 &&
+             data.linkedUid is string && data.linkedUid.size() <= 128 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+             data.batchName is string && data.batchName.size() >= 1 && data.batchName.size() <= 80 &&
+             data.dateKey is string && data.dateKey.size() == 10 &&
+             data.status in ['PRESENT', 'ABSENT'] &&
+             data.markedBy is string && data.markedBy.size() >= 1 && data.markedBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorName', 'actorRole', 'action', 'details', 'createdAt']) &&
+             data.keys().hasOnly(['actorUid', 'actorName', 'actorRole', 'action', 'details', 'createdAt']) &&
+             data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120 &&
+             data.actorRole in ['ADMIN', 'TEACHER', 'STUDENT'] &&
+             data.action is string && data.action.size() >= 1 && data.action.size() <= 100 &&
+             data.details is string && data.details.size() <= 500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll(['coachingName', 'shortName', 'tagline', 'tickerHeadline', 'reminderOffsets', 'allowStudentPhotoEdit', 'whatsappConfigured', 'updatedBy', 'updatedAt']) &&
+             data.keys().hasOnly(['coachingName', 'shortName', 'tagline', 'contactPhone', 'contactEmail', 'address', 'tickerHeadline', 'reminderOffsets', 'allowStudentPhotoEdit', 'whatsappConfigured', 'updatedBy', 'updatedAt']) &&
+             data.coachingName is string && data.coachingName.size() >= 2 && data.coachingName.size() <= 120 &&
+             data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 20 &&
+             data.tagline is string && data.tagline.size() <= 160 &&
+             isOptionalString(data, 'contactPhone', 40) &&
+             isOptionalString(data, 'contactEmail', 160) &&
+             isOptionalString(data, 'address', 300) &&
+             data.tickerHeadline is string && data.tickerHeadline.size() <= 400 &&
+             data.reminderOffsets is list && data.reminderOffsets.size() <= 5 && (data.reminderOffsets.size() == 0 || data.reminderOffsets[0] is int) &&
+             data.allowStudentPhotoEdit is bool &&
+             data.whatsappConfigured is bool &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- COLLECTION RULES ---
+
+    // 1. Admins registry (Owner only)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create, update: if isOwner() && isValidId(uid) && isValidAdmin(incoming());
+      allow delete: if isOwner() && isValidId(uid);
+    }
+
+    // 2. User session role bindings (Zero privilege escalation)
+    match /users/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create: if isSignedIn() && isValidId(uid) && isValidUserSession(incoming()) && (
+        isOwner() ||
+        (request.auth.uid == uid &&
+         incoming().uid == request.auth.uid &&
+         incoming().role == 'STUDENT' &&
+         'studentId' in incoming() && incoming().studentId is string && incoming().studentId.size() >= 1 &&
+         exists(/databases/$(database)/documents/students/$(incoming().studentId)))
+      );
+      allow update: if isSignedIn() && isValidId(uid) && isValidUserSession(incoming()) && (
+        isOwner() ||
+        (request.auth.uid == uid &&
+         incoming().uid == existing().uid &&
+         incoming().role == existing().role &&
+         incoming().accountStatus == existing().accountStatus &&
+         incoming().createdAt == existing().createdAt &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['studentId', 'username', 'displayName', 'className', 'batchName', 'updatedAt']))
+      );
+      allow delete: if isOwner() && isValidId(uid);
+    }
+
+    // 3. Teachers (Owner manages; Teacher reads own record only; cannot self-promote)
+    match /teachers/{teacherId} {
+      allow get: if isSignedIn() && isValidId(teacherId) && (isOwner() || request.auth.uid == teacherId);
+      allow list: if isOwner();
+      allow create: if isOwner() && isValidId(teacherId) && isValidTeacher(incoming()) && incoming().createdBy == request.auth.uid;
+      allow update: if isOwner() && isValidId(teacherId) && isValidTeacher(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner() && isValidId(teacherId);
+    }
+
+    // 4. Students (Strictly locked from student edits; full control for Owner & permitted Teachers)
+    match /students/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (
+        isStaff() || existing().linkedUid == request.auth.uid
+      );
+      allow list: if isStaff() || (isSignedIn() && existing().linkedUid == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(studentId) && isValidStudent(incoming()) &&
+                       (hasPermission('ADD_STUDENTS') || hasPermission('BULK_IMPORT')) &&
+                       incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(studentId) && isValidStudent(incoming()) &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().createdBy == existing().createdBy && (
+        // Owner or Teacher with edit permission can manage all student fields
+        hasPermission('EDIT_STUDENTS') ||
+        // Student one-time UID binding when claiming an unclaimed student account
+        (existing().linkedUid == '' &&
+         incoming().linkedUid == request.auth.uid &&
+         existing().accountStatus == 'ACTIVE' &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['linkedUid', 'updatedAt'])) ||
+        // Student clearing mustChangePassword after setting their own password
+        (existing().linkedUid == request.auth.uid &&
+         existing().mustChangePassword == true &&
+         incoming().mustChangePassword == false &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['mustChangePassword', 'updatedAt']))
+      );
+      allow delete: if isSignedIn() && isValidId(studentId) && hasPermission('DELETE_STUDENTS');
+    }
+
+    // 5. Student Photos (Teacher/Owner managed; student read-only on own photo)
+    match /student_photos/{studentId} {
+      allow get: if isSignedIn() && isValidId(studentId) && (isStaff() || existing().linkedUid == request.auth.uid);
+      allow list: if isStaff();
+      allow create, update: if isSignedIn() && isValidId(studentId) && isValidStudentPhoto(incoming()) && (
+        hasPermission('UPLOAD_PHOTOS') || hasPermission('EDIT_STUDENTS') || hasPermission('ADD_STUDENTS') ||
+        (existing() != null && existing().linkedUid == '' && incoming().linkedUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['linkedUid', 'updatedAt']))
+      );
+      allow delete: if isSignedIn() && isValidId(studentId) && (hasPermission('UPLOAD_PHOTOS') || hasPermission('DELETE_STUDENTS'));
+    }
+
+    // 6. Credential Claims (No list for students; exact username lookup only for unclaimed or own claimed)
+    match /credential_claims/{username} {
+      allow get: if isSignedIn() && isValidId(username) && (
+        isStaff() || existing().claimedByUid == '' || existing().claimedByUid == request.auth.uid
+      );
+      allow list: if isStaff();
+      allow create: if isSignedIn() && isValidId(username) && isValidCredentialClaim(incoming()) &&
+                       incoming().username == username &&
+                       incoming().createdBy == request.auth.uid &&
+                       (hasPermission('ADD_STUDENTS') || hasPermission('BULK_IMPORT'));
+      allow update: if isSignedIn() && isValidId(username) && isValidCredentialClaim(incoming()) &&
+                       incoming().username == existing().username &&
+                       incoming().studentId == existing().studentId &&
+                       incoming().createdAt == existing().createdAt && (
+        // Staff reset/manage status or password
+        hasPermission('EDIT_STUDENTS') ||
+        // Student claims unclaimed username on first login
+        (existing().claimedByUid == '' &&
+         existing().accountStatus == 'ACTIVE' &&
+         incoming().claimedByUid == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['claimedByUid', 'updatedAt'])) ||
+        // Student updates own password hash
+        (existing().claimedByUid == request.auth.uid &&
+         existing().accountStatus == 'ACTIVE' &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['passwordHash', 'passwordSalt', 'mustChangePassword', 'updatedAt']))
+      );
+      allow delete: if isSignedIn() && isValidId(username) && hasPermission('DELETE_STUDENTS');
+    }
+
+    // 7. Classes
+    match /classes/{classId} {
+      allow get: if isSignedIn() && isValidId(classId) && (isStaff() || hasStudentSession());
+      allow list: if isStaff() || hasStudentSession();
+      allow create: if isSignedIn() && isValidId(classId) && isValidClass(incoming()) &&
+                       hasPermission('CREATE_BATCHES') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(classId) && isValidClass(incoming()) &&
+                       hasPermission('CREATE_BATCHES') && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner() && isValidId(classId);
+    }
+
+    // 8. Batches & Timings
+    match /batches/{batchId} {
+      allow get: if isSignedIn() && isValidId(batchId) && (isStaff() || canStudentViewClass(existing().className));
+      allow list: if isStaff() || canStudentViewClass(existing().className);
+      allow create: if isSignedIn() && isValidId(batchId) && isValidBatch(incoming()) &&
+                       hasPermission('CREATE_BATCHES') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(batchId) && isValidBatch(incoming()) &&
+                       (hasPermission('CREATE_BATCHES') || hasPermission('EDIT_TIMINGS')) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner() && isValidId(batchId);
+    }
+
+    // 9. Today's Timing Announcements
+    match /timings/{timingId} {
+      allow get: if isSignedIn() && isValidId(timingId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(timingId) && isValidTiming(incoming()) &&
+                       (hasPermission('EDIT_TIMINGS') || hasPermission('SEND_MESSAGES')) &&
+                       incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(timingId) && isValidTiming(incoming()) &&
+                       (hasPermission('EDIT_TIMINGS') || hasPermission('SEND_MESSAGES')) &&
+                       incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(timingId) && (hasPermission('EDIT_TIMINGS') || isOwner());
+    }
+
+    // 10. Live Classes & Comments
+    match /live_classes/{liveClassId} {
+      allow get: if isSignedIn() && isValidId(liveClassId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(liveClassId) && isValidLiveClass(incoming()) &&
+                       hasPermission('SCHEDULE_LIVE') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(liveClassId) && isValidLiveClass(incoming()) &&
+                       hasPermission('SCHEDULE_LIVE') && incoming().createdAt == existing().createdAt &&
+                       (isOwner() || existing().status != 'COMPLETED');
+      allow delete: if isOwner() && isValidId(liveClassId);
+
+      match /comments/{commentId} {
+        allow get: if isSignedIn() && isValidId(commentId) && (isStaff() || hasStudentSession());
+        allow list: if isStaff() || hasStudentSession();
+        allow create: if isSignedIn() && isValidId(commentId) && isValidLiveClassComment(incoming()) &&
+                         incoming().liveClassId == liveClassId &&
+                         incoming().authorUid == request.auth.uid &&
+                         exists(/databases/$(database)/documents/live_classes/$(liveClassId)) && (
+          isStaff() ||
+          (hasStudentSession() &&
+           incoming().authorRole == 'STUDENT' &&
+           incoming().pinned == false &&
+           get(/databases/$(database)/documents/live_classes/$(liveClassId)).data.commentsEnabled == true)
+        );
+        allow update: if isSignedIn() && isValidId(commentId) && isValidLiveClassComment(incoming()) &&
+                         isStaff() && incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['pinned']);
+        allow delete: if isSignedIn() && isValidId(commentId) && (
+          isStaff() || existing().authorUid == request.auth.uid
+        );
+      }
+    }
+
+    // 11. Study Notes
+    match /notes/{noteId} {
+      allow get: if isSignedIn() && isValidId(noteId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(noteId) && isValidNote(incoming()) &&
+                       hasPermission('UPLOAD_NOTES') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(noteId) && isValidNote(incoming()) &&
+                       hasPermission('UPLOAD_NOTES') && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(noteId) && (hasPermission('UPLOAD_NOTES') || isOwner());
+    }
+
+    // 12. Video Lessons
+    match /videos/{videoId} {
+      allow get: if isSignedIn() && isValidId(videoId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) &&
+                       hasPermission('UPLOAD_VIDEOS') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(videoId) && isValidVideo(incoming()) &&
+                       hasPermission('UPLOAD_VIDEOS') && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(videoId) && (hasPermission('UPLOAD_VIDEOS') || isOwner());
+    }
+
+    // 13. Notices & Scrolling Ticker Alerts
+    match /notices/{noticeId} {
+      allow get: if isSignedIn() && isValidId(noticeId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(noticeId) && isValidNotice(incoming()) &&
+                       hasPermission('PUBLISH_NOTICES') && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(noticeId) && isValidNotice(incoming()) &&
+                       hasPermission('PUBLISH_NOTICES') && incoming().createdAt == existing().createdAt;
+      allow delete: if isSignedIn() && isValidId(noticeId) && (hasPermission('PUBLISH_NOTICES') || isOwner());
+    }
+
+    // 14. Notifications
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (isStaff() || canStudentViewClass(existing().targetClass));
+      allow list: if isStaff() || canStudentViewClass(existing().targetClass);
+      allow create: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming()) &&
+                       isStaff() && incoming().createdBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(notificationId) && isValidNotification(incoming()) &&
+                       incoming().createdAt == existing().createdAt && (
+        isStaff() ||
+        (hasStudentSession() && incoming().diff(existing()).affectedKeys().hasOnly(['readByUids']))
+      );
+      allow delete: if isOwner() && isValidId(notificationId);
+    }
+
+    // 15. Attendance (Student can only read own attendance; deterministic dateKey_studentId prevents duplicates)
+    match /attendance/{attendanceId} {
+      allow get: if isSignedIn() && isValidId(attendanceId) && (isStaff() || existing().linkedUid == request.auth.uid);
+      allow list: if isStaff() || (isSignedIn() && existing().linkedUid == request.auth.uid);
+      allow create: if isSignedIn() && isValidId(attendanceId) && isValidAttendance(incoming()) &&
+                       hasPermission('MANAGE_ATTENDANCE') && incoming().markedBy == request.auth.uid;
+      allow update: if isSignedIn() && isValidId(attendanceId) && isValidAttendance(incoming()) &&
+                       hasPermission('MANAGE_ATTENDANCE') && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner() && isValidId(attendanceId);
+    }
+
+    // 16. Activity Logs (Immutable audit trail; Owner reads)
+    match /activity_logs/{logId} {
+      allow get, list: if isOwner();
+      allow create: if isSignedIn() && isValidId(logId) && isValidActivityLog(incoming()) &&
+                       isStaff() && incoming().actorUid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // 17. App Settings (Owner writes; signed-in students/staff read branding & ticker fallback)
+    match /app_settings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId) && settingId == 'coaching_profile';
+      allow list: if isOwner();
+      allow create, update: if isOwner() && isValidId(settingId) && settingId == 'coaching_profile' && isValidAppSettings(incoming());
+      allow delete: if false;
+    }
+  }
+}

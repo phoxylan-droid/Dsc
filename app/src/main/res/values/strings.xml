@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">DSC Coaching</string>
+    <string name="brand_full_name">DSC — Dheeraj Sir Coaching</string>
+    <string name="brand_short_name">DSC</string>
+    <string name="brand_tagline">Learn Today, Lead Tomorrow.</string>
+    <string name="student_login_cta">Student Login</string>
+    <string name="staff_admin_login_cta">Staff / Admin Login</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="no_timing_announced">No class timing has been announced for today.</string>
+    <string name="profile_locked_notice">Official student details are managed by Dheeraj Sir. Contact coaching staff for updates.</string>
+</resources>

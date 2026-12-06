@@ -1,0 +1,1426 @@
+MASTER BUILD PROMPT — DSC (DHEERAJ SIR COACHING)
+
+1. PROJECT OVERVIEW
+
+Build a complete, production-ready coaching institute management application named:
+
+DSC — DHEERAJ SIR COACHING
+
+This must look and function like a professional school/coaching institute's official mobile-friendly application. It must not look like a generic AI dashboard, a random admin template, or a simple demo website.
+
+The application will be used by:
+
+- Coaching owner / Super Admin
+- Teachers / Staff
+- Students
+
+The main objective is to let the coaching institute manage students, classes, batches, attendance-related information, study materials, live classes, notices, notifications and batch timings from one application.
+
+IMPORTANT DEVELOPMENT RULES
+
+1. Build a real working application, not just UI mockups.
+2. Connect all screens to a real database and authentication system.
+3. Every button must perform its actual action.
+4. Do not use fake student data in the production experience.
+5. Do not use placeholder charts, fake notifications, fake upload progress or buttons that do nothing.
+6. Do not leave important features as TODO comments.
+7. Do not claim a feature works until it has been implemented and tested.
+8. If a service requires credentials or external authorization, create its configuration screen and explain exactly what the owner must connect.
+9. Do not hardcode passwords, API keys, private credentials or owner login details in frontend code.
+10. Build for Android mobile screens first, while also supporting tablets and desktop browsers.
+
+---
+
+2. BRANDING AND DESIGN
+
+Application name: DSC — Dheeraj Sir Coaching
+
+Short name: DSC
+
+Tagline: Learn Today, Lead Tomorrow.
+
+Design direction:
+
+- Professional school/coaching institute appearance.
+- Premium black, white and gold identity.
+- Red may be used sparingly for important alerts.
+- Use clean white/light backgrounds for student learning screens.
+- Use dark charcoal or black for selected navigation and admin sections.
+- Keep typography readable and consistent.
+- Use proper spacing, rounded cards, subtle shadows and clean icons.
+- Avoid excessive neon, RGB effects, unnecessary gradients and flashy animations.
+- Avoid unnecessary decorative emojis.
+- Use a consistent icon set.
+- All pages must be responsive.
+- Support mobile screens starting from 360px width.
+- Use proper loading, empty, success and error states.
+
+Use the DSC logo provided by the owner if available. Otherwise create a simple professional text-based logo using DSC initials. Do not invent a different coaching name.
+
+The interface must feel like an actual educational institution's official app.
+
+---
+
+3. APPLICATION ENTRY AND LOGIN
+
+The first screen must clearly display:
+
+DSC — Dheeraj Sir Coaching
+
+Main button:
+Student Login
+
+Below it, show a small and discreet Staff / Admin Login option.
+
+Do not expose the admin dashboard without authentication.
+
+Student Login
+
+Students will receive their login credentials from their teacher.
+
+Login fields:
+
+- Username
+- Password
+- Show/hide password
+- Login button
+- Forgot password / Contact coaching option
+
+Students must not be able to register themselves publicly.
+
+Student accounts must be created by authorized teachers or the owner.
+
+After successful login:
+
+- Verify the student's account status.
+- Verify their role.
+- Load their assigned class and batch.
+- Open the student dashboard.
+- If this is their first login, require them to change their temporary password.
+
+If the account is inactive or suspended, show an appropriate message.
+
+Owner / Admin Login
+
+Provide a secure owner and staff authentication system.
+
+Roles:
+
+1. Super Admin / Owner
+2. Teacher
+3. Student
+
+The owner must be able to create teacher accounts and assign permissions.
+
+Never rely only on hiding the admin login button. Protect all admin routes, database operations and backend functions using role-based authorization.
+
+The first Super Admin must be created through a secure one-time setup process or a verified server-side bootstrap procedure.
+
+Do not create a public owner-registration option.
+
+---
+
+4. SUPER ADMIN DASHBOARD
+
+Create a professional dashboard for the coaching owner.
+
+Dashboard summary cards:
+
+- Total Students
+- Active Students
+- Total Teachers
+- Total Classes
+- Total Batches
+- Today's Live Classes
+- Upcoming Classes
+- Total Notes Uploaded
+- Total Videos
+- Unread Notices / Alerts
+
+Main navigation:
+
+1. Dashboard
+2. Students
+3. Bulk Student Import
+4. Teachers
+5. Classes
+6. Batches & Timings
+7. Live Classes
+8. Notes
+9. Videos
+10. Notices
+11. Notifications
+12. Attendance
+13. Reports
+14. Settings
+15. Activity Logs
+
+The owner must be able to manage all teachers, students, classes, batches and content.
+
+---
+
+5. TEACHER DASHBOARD
+
+Teachers should only see the sections and data allowed by their permissions.
+
+Teacher dashboard:
+
+- Total assigned students
+- Assigned classes
+- Assigned batches
+- Today's batch timings
+- Upcoming live classes
+- Recent student additions
+- Notes uploaded
+- Videos uploaded
+- Notices created
+
+Teacher permissions must be configurable by the owner.
+
+Possible permissions:
+
+- Add students
+- Edit students
+- Delete or deactivate students
+- Bulk import students
+- Upload student photos
+- Create batches
+- Edit batch timings
+- Upload notes
+- Upload videos
+- Schedule live classes
+- Publish notices
+- Send batch messages
+- View reports
+- Manage attendance
+
+A teacher must not be able to promote themselves to Super Admin or change their own permissions.
+
+---
+
+6. STUDENT MANAGEMENT — INDIVIDUAL ACCOUNT CREATION
+
+Create a complete student management section.
+
+The teacher should be able to click:
+
+Add New Student
+
+Form fields:
+
+1. Student Full Name
+2. Father's Name
+3. School Name
+4. Class
+5. Batch
+6. Batch Timing
+7. Student Photo
+8. Optional Contact Number
+9. Optional Parent Contact Number
+10. Account Status
+
+The teacher selects the student's class and batch.
+
+Automatic Username Generation
+
+When the teacher enters a student's full name, automatically generate a unique username.
+
+Example:
+Student Name: Rahul Sharma
+
+Possible username:
+rahulsharma
+rahulsharma02
+rahulsharma03
+
+The system must check username uniqueness before saving.
+
+If the username already exists, automatically generate another available username.
+
+Allow the teacher to edit the generated username before account creation.
+
+Automatic Password Generation
+
+Generate a secure, random temporary password for each new student.
+
+Requirements:
+
+- Never use the student's name as their password.
+- Never use a simple common password.
+- Never use the father's name as the password.
+- Each student must receive a different password.
+- Store passwords securely using the authentication provider.
+- Never store plain-text passwords in Firestore.
+- Force password change after the first successful login.
+
+After successful account creation, display:
+
+Student Name
+Father's Name
+Class
+Batch
+Username
+Temporary Password
+Account Status
+
+Provide a Copy Credentials button.
+
+The teacher must be able to download or print the newly created student's login details securely.
+
+Show temporary passwords only when they are generated or reset. Do not expose existing passwords later.
+
+---
+
+7. MOST IMPORTANT FEATURE — BULK STUDENT IMPORT
+
+This feature must be implemented carefully and must actually work.
+
+The teacher must be able to create many student accounts at once instead of adding students individually.
+
+Create a dedicated page:
+
+Bulk Student Import
+
+The page should have these options:
+
+1. Paste Student Data
+2. Upload Excel File
+3. Upload CSV File
+4. Download Sample Template
+
+A. Paste Student Data
+
+Create a large text box where the teacher can paste multiple students' information.
+
+Example input:
+
+Rahul Sharma, Suresh Sharma, 10th, Batch A
+Aman Verma, Rajesh Verma, 10th, Batch A
+Priya Patel, Mahesh Patel, 9th, Batch B
+Rohit Singh, Ramesh Singh, 10th, Batch A
+Neha Gupta, Sunil Gupta, 9th, Batch B
+
+Expected column order:
+
+Student Name | Father's Name | Class | Batch
+
+The teacher must also be able to choose default values before importing:
+
+- Default Class
+- Default Batch
+- Default Batch Timing
+- Optional School Name
+
+If the teacher chooses a default class or batch, use it for rows where that value is missing.
+
+B. Automatic Data Detection
+
+The application must attempt to detect:
+
+- Student name
+- Father's name
+- Class
+- Batch
+- Other supported fields
+
+Support:
+
+- Comma-separated values
+- Tab-separated values
+- Pipe-separated values
+- Excel/CSV column headers
+- One student per row
+
+Support common headings such as:
+
+- Student Name
+- Name
+- Full Name
+- Father Name
+- Father's Name
+- Guardian Name
+- Class
+- Standard
+- Grade
+- Batch
+- Section
+
+If column headings are missing, use the documented column order or let the teacher map the columns manually.
+
+IMPORTANT: Do not blindly guess ambiguous data. If the system cannot confidently identify a student's name, father's name or class, mark that row for correction.
+
+C. Preview Before Import
+
+After pasting or uploading data, show a proper preview table.
+
+Columns:
+
+Student Name| Father's Name| Class| Batch| Username| Temporary Password| Status
+
+Automatically generate a unique username and temporary password for every valid row.
+
+The teacher must be able to:
+
+- Edit any detected name.
+- Edit father's name.
+- Change class.
+- Change batch.
+- Remove an incorrect row.
+- Correct a row with missing information.
+- See duplicate usernames.
+- See invalid rows.
+- See how many accounts will be created.
+
+Add a clear summary:
+
+Total Rows
+Valid Students
+Rows Requiring Correction
+Duplicate Records
+Ready to Create
+
+D. Bulk Account Creation
+
+When the teacher clicks:
+
+Create All Student Accounts
+
+The backend must create real student authentication accounts and database records.
+
+Requirements:
+
+- Use secure server-side account creation.
+- Generate a different temporary password for each student.
+- Generate unique usernames.
+- Assign the selected class and batch.
+- Set the correct role as student.
+- Save the student profile.
+- Save the account creation timestamp.
+- Set mustChangePassword = true.
+- Never save plain-text passwords in the database.
+- Do not expose passwords in public database documents.
+- Do not allow students to access another student's account.
+
+Use controlled batches and pagination for large imports. Handle provider limits, rate limits and partial failures.
+
+If 100 accounts are requested and 97 succeed, report 97 successful and 3 failed. Do not claim all 100 succeeded.
+
+Provide:
+
+- Successful Accounts
+- Failed Accounts
+- Failure Reasons
+- Retry Failed Rows
+- Download Credentials CSV
+
+Credentials file must contain only the newly generated usernames and temporary passwords for that import. Make it available only to the authorized teacher who performed the import. Warn the teacher to share it securely.
+
+E. Duplicate Protection
+
+Before creating accounts, check:
+
+- Existing username
+- Existing student record
+- Duplicate student in the same class/batch
+- Repeated rows inside the current import
+
+Do not silently create duplicate records.
+
+Give the teacher the option to skip duplicates or review them.
+
+F. Bulk Import Example
+
+If the teacher pastes:
+
+Rahul Sharma, Suresh Sharma, 10th, Morning Batch
+Aman Verma, Rajesh Verma, 10th, Morning Batch
+Priya Patel, Mahesh Patel, 9th, Evening Batch
+
+The application should automatically prepare three student records.
+
+It should detect the names and father names, identify their classes and batches, generate usernames and temporary passwords, and show all three records in the preview table.
+
+The teacher only needs to review and click Create All Student Accounts.
+
+This feature is a top priority. Do not replace it with a simple manual add form.
+
+---
+
+8. STUDENT PROFILE WITH PHOTO
+
+Every student must have a proper profile page.
+
+The student photo is uploaded by the teacher during account creation or later through the student edit page.
+
+Student profile must show:
+
+- Student Photo
+- Student Full Name
+- Father's Name
+- Username
+- School Name
+- Class
+- Batch
+- Batch Timing
+- Account Status
+
+The student photo must be visible:
+
+- On the student profile page
+- On the student dashboard
+- In the student profile menu
+- Wherever a student profile card is displayed
+
+Photo Upload
+
+Teacher can:
+
+- Upload a photo from phone gallery.
+- Take a photo using the device camera, where supported.
+- Replace an existing photo.
+- Remove a photo.
+- Preview before saving.
+
+Store images in Firebase Storage or the configured secure storage provider.
+
+Save only the photo URL/path and metadata in the student record.
+
+Validate image file type and size. Show a default profile image if no photo exists.
+
+The teacher-uploaded photo should be the default official profile photo.
+
+If the owner enables student photo editing, students may update their own photo. Otherwise, students can request a photo change from the teacher.
+
+Students must not be allowed to edit their father's name, class, batch or official school details without staff approval.
+
+---
+
+9. STUDENT DASHBOARD
+
+After login, the student must see a clean school-style dashboard.
+
+Header:
+
+- DSC logo
+- Welcome message
+- Student name
+- Student profile photo
+- Notification icon
+
+Main dashboard sections:
+
+1. Today's Timing
+2. Live Classes
+3. Notes
+4. Videos
+5. Notices & Alerts
+6. My Profile
+7. Attendance
+8. Notifications
+
+Today's Timing Banner
+
+This must be a prominent section near the top.
+
+Example:
+
+TODAY'S CLASS TIMING
+
+Class: 10th
+Batch: Morning Batch
+Time: 7:00 AM – 8:30 AM
+Teacher: Dheeraj Sir
+
+The banner must show the timing assigned to the logged-in student's class and batch.
+
+If the teacher updates the timing, the student must see the latest information.
+
+If there is no class today, show:
+
+"No class timing has been announced for today."
+
+Never display another batch's private timing to a student.
+
+---
+
+10. BATCH AND CLASS MANAGEMENT
+
+The owner and authorized teachers can create classes.
+
+Examples:
+
+- Class 6
+- Class 7
+- Class 8
+- Class 9
+- Class 10
+- Class 11
+- Class 12
+
+Allow custom class names as well.
+
+Batch fields:
+
+- Batch Name
+- Class
+- Teacher
+- Days of Week
+- Start Time
+- End Time
+- Room / Location (optional)
+- Status
+
+Allow multiple batches under one class.
+
+Example:
+
+Class 10:
+
+- Morning Batch
+- Afternoon Batch
+- Evening Batch
+
+A student belongs to a specific class and batch.
+
+A teacher can update the batch timing.
+
+The timing update must immediately reflect on the dashboards of students assigned to that batch.
+
+Do not hardcode sample timings.
+
+---
+
+11. AUTOMATIC BATCH REMINDERS
+
+Create a configurable reminder system.
+
+The default reminder schedule should be:
+
+- 60 minutes before the batch starts
+- 30 minutes before the batch starts
+- 10 minutes before the batch starts
+
+The owner can change these values or disable individual reminders.
+
+Example:
+
+Batch starts at 7:00 AM.
+
+Students assigned to that batch receive reminders at:
+6:00 AM
+6:30 AM
+6:50 AM
+
+Use real scheduled backend jobs and Firebase Cloud Messaging push notifications.
+
+Requirements:
+
+- Use the correct batch timezone.
+- Send reminders only to active students in the selected batch.
+- Prevent duplicate notifications.
+- Respect updated or cancelled batch schedules.
+- Do not send reminders for cancelled classes.
+- Record notification delivery attempts and failures.
+- Handle device notification permission denial gracefully.
+
+If push notifications are unavailable, show the reminder inside the app when the student opens it.
+
+---
+
+12. TEACHER'S TODAY'S TIMING MESSAGE
+
+Teachers must be able to send a custom timing announcement.
+
+Create a page:
+
+Send Today's Timing
+
+Fields:
+
+- Select Class
+- Select Batch
+- Date
+- Start Time
+- End Time
+- Teacher Name
+- Message
+
+Example:
+
+"Today's Class will start at 7:00 AM. All students should join on time."
+
+When the teacher publishes the timing:
+
+1. Save the announcement in the database.
+2. Show it on the selected students' dashboards.
+3. Send a push notification to the selected students.
+4. Show it in the notification history.
+5. Display it in a prominent dashboard banner.
+
+Only students assigned to the selected class and batch should receive it.
+
+Provide an option to send to:
+
+- One batch
+- Multiple selected batches
+- Entire selected class
+
+Require confirmation before sending to the entire coaching institute.
+
+---
+
+13. LIVE CLASSES
+
+Create a dedicated Live Classes section.
+
+Teacher can create a live class using:
+
+- Live Class Title
+- Description
+- Class
+- Batch
+- Teacher Name
+- Thumbnail Image
+- Scheduled Date
+- Start Time
+- End Time
+- Live Meeting / Stream URL
+- Status
+
+Statuses:
+
+- Scheduled
+- Live Now
+- Completed
+- Cancelled
+
+The teacher can:
+
+- Schedule a class.
+- Edit class details.
+- Start a class.
+- End a class.
+- Cancel a class.
+- Share the live link.
+- View assigned students.
+- Moderate comments.
+
+Student view:
+
+- Live class title
+- Teacher name
+- Thumbnail
+- Date and time
+- Join Live Class button
+- Class status
+- Comments section, if enabled
+
+The Join button must open the actual configured live link.
+
+Do not display a fake live video player.
+
+If a native streaming provider is not configured, use the external meeting/stream link supplied by the teacher.
+
+Live Class Comments
+
+Students may comment if the teacher enables comments.
+
+Teacher moderation:
+
+- View comments.
+- Delete inappropriate or irrelevant comments.
+- Disable comments.
+- Pin important teacher messages.
+- Close comments after the class.
+
+Students must not be able to delete another student's comments.
+
+---
+
+14. NOTES SECTION
+
+Create a Notes section for study materials.
+
+Teacher can upload:
+
+- PDF notes
+- Images of handwritten notes
+- JPG / PNG files
+- Supported document files
+
+Fields:
+
+- Note Title
+- Subject
+- Class
+- Batch (optional)
+- Chapter / Topic
+- Description
+- Uploaded File
+- Upload Date
+
+Teacher can choose:
+
+- Publish to entire class.
+- Publish to selected batch.
+- Publish to multiple selected batches.
+
+Students see only the notes assigned to their class/batch.
+
+Student features:
+
+- View notes.
+- Open PDFs.
+- View images.
+- Download allowed files.
+- Search notes.
+- Filter by subject.
+- Filter by chapter.
+
+Use secure file storage and access rules.
+
+Show upload progress based on actual upload status.
+
+Handle upload failures with a retry option.
+
+---
+
+15. VIDEO LESSONS
+
+Create a dedicated Videos section.
+
+Teacher can add:
+
+- Video Title
+- Description
+- Thumbnail
+- Subject
+- Class
+- Batch
+- Chapter
+- Video URL
+- Video Provider
+- Publish Date
+
+Support:
+
+- Authorized YouTube links
+- Other configured video links
+- Direct video uploads if the selected storage and hosting provider supports them
+
+Do not pretend that a video has uploaded if only a URL has been saved.
+
+Student features:
+
+- View assigned videos.
+- Search videos.
+- Filter by subject.
+- Open the video.
+- View chapter details.
+
+Only show videos assigned to the student's class or batch.
+
+---
+
+16. NOTICES AND ALERTS
+
+Create a notice management section.
+
+Teacher can publish:
+
+- General Notice
+- Holiday Notice
+- Exam Notice
+- Class Cancellation
+- Timing Change
+- Important Announcement
+- Homework Notice
+
+Fields:
+
+- Notice Title
+- Notice Description
+- Notice Type
+- Attachment (optional)
+- Publish Date
+- Expiry Date (optional)
+- Target Class
+- Target Batch
+- Priority
+
+Priority:
+
+- Normal
+- Important
+- Urgent
+
+Student dashboard must show the latest notices.
+
+Urgent notices must be clearly highlighted.
+
+Send push notifications for notices when enabled.
+
+Allow the teacher to edit or archive notices.
+
+Do not show expired notices as current alerts.
+
+---
+
+17. NOTIFICATION CENTER
+
+Create a complete notification center.
+
+Notification types:
+
+- Batch Reminder
+- Timing Updated
+- Live Class Scheduled
+- Live Class Starting
+- New Notes
+- New Video
+- New Notice
+- Class Cancelled
+
+Student can:
+
+- View notifications.
+- Open related content.
+- Mark notification as read.
+- View notification history.
+
+Teacher can see notification sending status where permitted.
+
+Do not send notifications to unrelated batches.
+
+---
+
+18. ATTENDANCE
+
+Create a basic attendance module.
+
+Teacher can:
+
+- Select Class
+- Select Batch
+- Select Date
+- Mark Present
+- Mark Absent
+- Edit attendance with permission
+- View attendance history
+
+Student can view their own attendance.
+
+Owner can view attendance reports.
+
+Prevent duplicate attendance records for the same student, batch and date unless an authorized edit is performed.
+
+---
+
+19. REPORTS AND SEARCH
+
+Create useful reports for the owner.
+
+Reports:
+
+- Total active students
+- Students by class
+- Students by batch
+- Recently added students
+- Inactive students
+- Attendance summary
+- Notes published
+- Videos published
+- Live class history
+
+Add search and filters to student management.
+
+Search by:
+
+- Student name
+- Father's name
+- Username
+- Class
+- Batch
+
+Allow authorized staff to export student lists to CSV.
+
+Do not export temporary passwords or authentication secrets in general reports.
+
+---
+
+20. STUDENT ACCOUNT SETTINGS
+
+Student can:
+
+- View profile.
+- Change their password.
+- View assigned class.
+- View assigned batch.
+- View attendance.
+- View notifications.
+- Update their photo only if allowed by the owner.
+- Log out.
+
+Student cannot:
+
+- Change their role.
+- Change their class without approval.
+- Change their father's name without approval.
+- Access admin pages.
+- View another student's private profile.
+- Upload official coaching content unless explicitly authorized.
+
+---
+
+21. FIREBASE BACKEND — REQUIRED
+
+Use Firebase as the primary backend unless the development environment provides a clearly superior supported alternative.
+
+Required Firebase services:
+
+1. Firebase Authentication
+2. Cloud Firestore
+3. Firebase Storage
+4. Cloud Functions
+5. Firebase Cloud Messaging
+6. Firebase App Check
+7. Firebase Hosting, if web deployment is selected
+
+The application must have real database connectivity.
+
+Do not use localStorage as the main database.
+
+Do not store passwords in Firestore.
+
+Authentication
+
+Use Firebase Authentication with a secure username-based student login flow.
+
+If using email/password authentication internally:
+
+- Generate a unique internal authentication identifier for each username.
+- Use a secure server-side mapping from username to authentication account.
+- Never expose internal authentication email identifiers as student contact information.
+- Never rely on an insecure frontend-only username-to-email lookup.
+
+Use a secure Cloud Function or approved server-side authentication flow for username login.
+
+If custom authentication tokens are used, generate them only in a trusted server environment using Firebase Admin SDK.
+
+Firestore Collections
+
+Use a structured database such as:
+
+users
+students
+teachers
+classes
+batches
+liveClasses
+liveClassComments
+notes
+videos
+notices
+notifications
+attendance
+bulkImportJobs
+bulkImportRows
+activityLogs
+appSettings
+
+Suggested student fields:
+
+studentId
+uid
+fullName
+fatherName
+username
+schoolName
+classId
+className
+batchId
+batchName
+batchTiming
+photoUrl
+role
+accountStatus
+mustChangePassword
+createdAt
+updatedAt
+createdBy
+
+Suggested batch fields:
+
+batchId
+batchName
+classId
+teacherId
+daysOfWeek
+startTime
+endTime
+timezone
+reminderSettings
+status
+createdAt
+updatedAt
+
+Suggested notification fields:
+
+notificationId
+recipientUid
+type
+title
+message
+relatedItemId
+read
+createdAt
+deliveryStatus
+
+Use proper timestamps and references.
+
+Do not store duplicate copies of sensitive authentication information.
+
+Firebase Security Rules
+
+Create real Firestore and Storage security rules.
+
+Rules must enforce:
+
+- Students can read only their own private profile.
+- Students can read only content assigned to their class/batch.
+- Students cannot create teacher or admin accounts.
+- Students cannot edit their role.
+- Teachers can access only the data allowed by their permissions.
+- Teachers cannot promote themselves.
+- Only Super Admin can manage owner-level settings.
+- Student photos and learning files must have appropriate access restrictions.
+- Unauthorized users cannot read private records.
+
+Do not use open rules such as:
+
+allow read, write: if true;
+
+Do not rely on frontend checks for security.
+
+Test security rules with authenticated and unauthenticated users.
+
+Cloud Functions
+
+Use backend functions for:
+
+- Secure student account creation
+- Bulk student account creation
+- Username uniqueness checks
+- Temporary password generation
+- Role assignment
+- Secure account reset
+- Scheduled batch reminders
+- Notification sending
+- Scheduled class notifications
+- Server-side permission checks
+- Audit logging
+
+All privileged operations must be performed on the server.
+
+---
+
+22. OWNER SETTINGS
+
+Create an owner settings page.
+
+Settings:
+
+- Coaching Name
+- Coaching Logo
+- Tagline
+- Contact Details
+- Academic Information
+- Classes
+- Default Batch Reminder Schedule
+- Notification Settings
+- Teacher Permissions
+- Student Account Settings
+- Photo Upload Settings
+- Security Settings
+- Firebase Connection Status
+
+The owner must be able to change the coaching logo and basic branding without changing source code.
+
+The default name must remain:
+
+DSC — Dheeraj Sir Coaching
+
+---
+
+23. OPTIONAL WHATSAPP NOTIFICATIONS
+
+Keep WhatsApp integration optional.
+
+Do not automate WhatsApp Web or use unofficial methods.
+
+If the owner wants WhatsApp notifications later, support an official WhatsApp Business Platform integration.
+
+Possible notifications:
+
+- New live class
+- Class timing changed
+- Important notice
+- Class cancellation
+
+Requirements:
+
+- Official API credentials must be supplied by the owner.
+- Use approved message templates where required.
+- Respect user consent and opt-out preferences.
+- Never expose access tokens in frontend code.
+- If not configured, the rest of the app must continue working normally.
+
+---
+
+24. UI SCREENS REQUIRED
+
+Build all of these screens:
+
+PUBLIC:
+
+1. App Welcome Screen
+2. Student Login
+3. Staff / Admin Login
+
+STUDENT:
+4. Student Dashboard
+5. Student Profile
+6. Today's Timing
+7. Live Classes
+8. Live Class Details
+9. Notes
+10. Note Viewer
+11. Videos
+12. Video Details
+13. Notices
+14. Notification Center
+15. Attendance
+16. Change Password
+
+TEACHER:
+17. Teacher Dashboard
+18. Student List
+19. Add Student
+20. Edit Student
+21. Bulk Student Import
+22. Bulk Import Preview
+23. Bulk Import Results
+24. Class Management
+25. Batch Management
+26. Today's Timing Publisher
+27. Live Class Management
+28. Notes Upload
+29. Video Management
+30. Notice Publisher
+31. Attendance Management
+
+OWNER:
+32. Super Admin Dashboard
+33. Teacher Management
+34. Teacher Permissions
+35. Reports
+36. Activity Logs
+37. App Settings
+38. Firebase / Service Configuration Status
+
+All screens must be connected to the correct backend operations.
+
+---
+
+25. ERROR HANDLING AND RELIABILITY
+
+Handle these situations properly:
+
+- Internet connection lost
+- Firebase unavailable
+- Login failure
+- Expired session
+- Invalid student data
+- Duplicate username
+- Duplicate student
+- Photo upload failure
+- PDF upload failure
+- Video link invalid
+- Notification permission denied
+- Push notification delivery failure
+- Batch schedule changed
+- Student account suspended
+- Bulk import partially failed
+- Teacher permission denied
+
+Show a clear message and an appropriate recovery action.
+
+Do not show a fake success message.
+
+Do not clear a form if saving fails.
+
+Do not lose bulk-import data when one row fails.
+
+Use pagination for large student lists.
+
+Use proper loading states and prevent accidental duplicate submissions.
+
+---
+
+26. SECURITY AND PRIVACY
+
+This application contains student and parent information. Treat it as private educational data.
+
+Mandatory:
+
+- Secure authentication.
+- Role-based access control.
+- Server-side permission validation.
+- Secure password handling.
+- Private file access.
+- Validated image uploads.
+- Protected admin functions.
+- Session handling.
+- Audit logs for important administrative actions.
+- Rate limiting for sensitive operations.
+- No public student directory.
+- No exposure of student passwords.
+- No public access to private student records.
+
+Never place Firebase Admin credentials or private service-account keys inside frontend code or a public repository.
+
+---
+
+27. TESTING REQUIREMENTS — DO NOT SKIP
+
+Before declaring the application complete, test the actual application.
+
+Authentication Tests
+
+- Student can log in.
+- Incorrect password is rejected.
+- Suspended student is blocked.
+- Student cannot access admin pages.
+- Teacher can log in.
+- Owner can log in.
+- First login requires password change.
+
+Bulk Import Tests
+
+Test with at least these sample records:
+
+Rahul Sharma, Suresh Sharma, 10th, Morning Batch
+Aman Verma, Rajesh Verma, 10th, Morning Batch
+Priya Patel, Mahesh Patel, 9th, Evening Batch
+
+Verify:
+
+- Three rows are detected.
+- Student names are correct.
+- Father's names are correct.
+- Class and batch are correct.
+- Unique usernames are generated.
+- Different temporary passwords are generated.
+- Three real accounts are created.
+- Credentials export works.
+- Duplicate records are detected.
+- Invalid rows are reported.
+- Retry works for failed rows.
+
+Also test a CSV upload and a tab-separated paste.
+
+Photo Tests
+
+- Teacher can upload a student photo.
+- Photo is saved in storage.
+- Photo appears on the student's profile.
+- Photo remains after refreshing the app.
+- Unauthorized students cannot replace another student's photo.
+
+Timing Tests
+
+- Teacher changes a batch timing.
+- Correct students see the new timing.
+- Other batches do not receive the message.
+- Reminder jobs use the correct time zone.
+- Cancelled classes do not generate reminders.
+
+Content Tests
+
+- Teacher uploads notes.
+- Assigned students can view notes.
+- Unassigned students cannot access private notes.
+- Teacher adds a video.
+- Student can open the correct video.
+- Teacher publishes a notice.
+- Correct students receive it.
+
+Security Tests
+
+- Unauthenticated users cannot access protected data.
+- Student cannot change their role.
+- Teacher cannot promote themselves.
+- Student cannot access another student's private data.
+- Firestore and Storage rules reject unauthorized access.
+
+Fix all discovered errors before reporting completion.
+
+---
+
+28. FINAL DELIVERY REQUIREMENTS
+
+Deliver a complete working DSC — Dheeraj Sir Coaching application.
+
+Required deliverables:
+
+1. Full responsive frontend.
+2. Working student login.
+3. Working teacher login.
+4. Secure Super Admin login.
+5. Real Firebase backend.
+6. Firestore database structure.
+7. Firestore security rules.
+8. Storage security rules.
+9. Cloud Functions.
+10. Bulk Student Import.
+11. Automatic username generation.
+12. Secure temporary password generation.
+13. Student profile with teacher-uploaded photo.
+14. Class and batch management.
+15. Today's Timing.
+16. Automatic batch reminders.
+17. Live Classes.
+18. Notes.
+19. Videos.
+20. Notices and Alerts.
+21. Notifications.
+22. Attendance.
+23. Reports.
+24. Setup and deployment instructions.
+25. Test results and known limitations.
+
+IMPORTANT FINAL INSTRUCTION TO AI STUDIO
+
+Do not stop after creating the home page or login screen.
+
+Build the complete application module by module.
+
+First inspect the project environment and determine the supported framework and Firebase integration method.
+
+If Firebase authorization is required, request the official authorization from the owner. Never pretend that Firebase has been connected when it has not.
+
+Configure the required Firebase services after authorization. Create the database structure, security rules, Storage rules and backend functions.
+
+Then implement the frontend and connect every feature to the backend.
+
+Run the tests listed above.
+
+If any service cannot be configured automatically, clearly identify the missing permission or credential and provide the exact setup steps. Do not replace a missing backend with fake local data.
+
+If a feature is incomplete, label it as incomplete rather than claiming it works.
+
+The final result must be a real, secure, responsive educational coaching application named DSC — Dheeraj Sir Coaching, not merely a visual prototype.
+
+TOP PRIORITY: Bulk Student Import must work correctly. The teacher should be able to paste a list of student names and father's names, select or detect class and batch, review the detected rows, and create all valid student accounts with unique usernames and secure temporary passwords in one operation.
+
+save apk in files so i download it 

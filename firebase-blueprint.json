@@ -1,0 +1,352 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized Super Admin / Owner identity.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt"]
+    },
+    "UserSessionProfile": {
+      "title": "UserSessionProfile",
+      "description": "Authenticated user role binding linking a Google UID to a student, teacher, or owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"] },
+        "studentId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "className": { "type": "string" },
+        "batchName": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "displayName", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "TeacherRecord": {
+      "title": "TeacherRecord",
+      "description": "Coaching teacher profile and owner-managed granular permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": { "type": "string" },
+        "assignedClasses": { "type": "array" },
+        "assignedBatches": { "type": "array" },
+        "permissions": { "type": "array" },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "subject", "assignedClasses", "assignedBatches", "permissions", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Official coaching student profile managed strictly by Owner and authorized Teachers.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "username": { "type": "string" },
+        "schoolName": { "type": "string" },
+        "className": { "type": "string" },
+        "batchName": { "type": "string" },
+        "batchTiming": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "contactNumber": { "type": "string" },
+        "parentContactNumber": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "mustChangePassword": { "type": "boolean" },
+        "linkedUid": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "fatherName", "username", "className", "batchName", "batchTiming", "accountStatus", "mustChangePassword", "linkedUid", "createdBy", "createdAt", "updatedAt"]
+    },
+    "StudentPhotoRecord": {
+      "title": "StudentPhotoRecord",
+      "description": "Compressed official student avatar thumbnail managed by staff.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "linkedUid": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "linkedUid", "photoBase64", "updatedBy", "updatedAt"]
+    },
+    "CredentialClaim": {
+      "title": "CredentialClaim",
+      "description": "Salted SHA-256 credential hash record for username-based student login (never plaintext).",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "studentId": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "passwordSalt": { "type": "string" },
+        "claimedByUid": { "type": "string" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "SUSPENDED"] },
+        "mustChangePassword": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "studentId", "passwordHash", "passwordSalt", "claimedByUid", "accountStatus", "mustChangePassword", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CoachingClass": {
+      "title": "CoachingClass",
+      "description": "Academic class offered by DSC.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "displayOrder": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED"] },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "displayOrder", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CoachingBatch": {
+      "title": "CoachingBatch",
+      "description": "Batch schedule and timing configuration.",
+      "type": "object",
+      "properties": {
+        "batchName": { "type": "string" },
+        "className": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "daysOfWeek": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "batchTiming": { "type": "string" },
+        "room": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "CANCELLED", "PAUSED"] },
+        "reminderMinutes": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["batchName", "className", "teacherName", "daysOfWeek", "startTime", "endTime", "batchTiming", "status", "reminderMinutes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TimingAnnouncement": {
+      "title": "TimingAnnouncement",
+      "description": "Teacher-published today's class timing announcement.",
+      "type": "object",
+      "properties": {
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "dateText": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "timingDisplay": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "message": { "type": "string" },
+        "showInTicker": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetClass", "targetBatch", "dateText", "timingDisplay", "teacherName", "message", "showInTicker", "active", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LiveClassRecord": {
+      "title": "LiveClassRecord",
+      "description": "Scheduled or active live class session.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "teacherName": { "type": "string" },
+        "scheduledDate": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "LIVE_NOW", "COMPLETED", "CANCELLED"] },
+        "commentsEnabled": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "targetClass", "targetBatch", "teacherName", "scheduledDate", "startTime", "streamUrl", "status", "commentsEnabled", "createdBy", "createdAt", "updatedAt"]
+    },
+    "LiveClassComment": {
+      "title": "LiveClassComment",
+      "description": "Moderated live class student/teacher comment.",
+      "type": "object",
+      "properties": {
+        "liveClassId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string", "enum": ["STUDENT", "TEACHER", "ADMIN"] },
+        "message": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["liveClassId", "authorUid", "authorName", "authorRole", "message", "pinned", "createdAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Study material note assigned to a class or batch.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "chapter": { "type": "string" },
+        "description": { "type": "string" },
+        "fileUrl": { "type": "string" },
+        "fileType": { "type": "string" },
+        "fileName": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "targetClass", "targetBatch", "chapter", "fileUrl", "fileType", "createdBy", "createdAt", "updatedAt"]
+    },
+    "VideoLesson": {
+      "title": "VideoLesson",
+      "description": "Recorded video lesson link assigned to a class or batch.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "subject": { "type": "string" },
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "chapter": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "provider": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "targetClass", "targetBatch", "chapter", "videoUrl", "provider", "createdBy", "createdAt", "updatedAt"]
+    },
+    "NoticeRecord": {
+      "title": "NoticeRecord",
+      "description": "Official notice, alert, or live top-ticker headline.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "noticeType": { "type": "string" },
+        "priority": { "type": "string", "enum": ["NORMAL", "IMPORTANT", "URGENT"] },
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "showInTicker": { "type": "boolean" },
+        "expiryDate": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "noticeType", "priority", "targetClass", "targetBatch", "showInTicker", "archived", "createdBy", "createdAt", "updatedAt"]
+    },
+    "NotificationRecord": {
+      "title": "NotificationRecord",
+      "description": "Coaching notification history item.",
+      "type": "object",
+      "properties": {
+        "targetClass": { "type": "string" },
+        "targetBatch": { "type": "string" },
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "relatedSection": { "type": "string" },
+        "readByUids": { "type": "array" },
+        "deliveryStatus": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetClass", "targetBatch", "type", "title", "message", "relatedSection", "readByUids", "deliveryStatus", "createdBy", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily student attendance entry keyed by dateKey_studentId.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "linkedUid": { "type": "string" },
+        "className": { "type": "string" },
+        "batchName": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT"] },
+        "markedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "linkedUid", "className", "batchName", "dateKey", "status", "markedBy", "createdAt", "updatedAt"]
+    },
+    "ActivityLogRecord": {
+      "title": "ActivityLogRecord",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "details", "createdAt"]
+    },
+    "AppSettingsRecord": {
+      "title": "AppSettingsRecord",
+      "description": "Owner-editable coaching identity and reminder configuration.",
+      "type": "object",
+      "properties": {
+        "coachingName": { "type": "string" },
+        "shortName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "address": { "type": "string" },
+        "tickerHeadline": { "type": "string" },
+        "reminderOffsets": { "type": "array" },
+        "allowStudentPhotoEdit": { "type": "boolean" },
+        "whatsappConfigured": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["coachingName", "shortName", "tagline", "tickerHeadline", "reminderOffsets", "allowStudentPhotoEdit", "whatsappConfigured", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Super Admin registry" },
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserSessionProfile" }, "description": "User role bindings" },
+    "/teachers/{teacherId}": { "schema": { "$ref": "#/entities/TeacherRecord" }, "description": "Teacher profiles and permissions" },
+    "/students/{studentId}": { "schema": { "$ref": "#/entities/StudentRecord" }, "description": "Official coaching student profiles" },
+    "/student_photos/{studentId}": { "schema": { "$ref": "#/entities/StudentPhotoRecord" }, "description": "Compressed official student avatar photos" },
+    "/credential_claims/{username}": { "schema": { "$ref": "#/entities/CredentialClaim" }, "description": "Salted SHA-256 student credential lookup" },
+    "/classes/{classId}": { "schema": { "$ref": "#/entities/CoachingClass" }, "description": "Coaching classes" },
+    "/batches/{batchId}": { "schema": { "$ref": "#/entities/CoachingBatch" }, "description": "Coaching batches and schedules" },
+    "/timings/{timingId}": { "schema": { "$ref": "#/entities/TimingAnnouncement" }, "description": "Today's timing announcements" },
+    "/live_classes/{liveClassId}": { "schema": { "$ref": "#/entities/LiveClassRecord" }, "description": "Scheduled and active live classes" },
+    "/live_classes/{liveClassId}/comments/{commentId}": { "schema": { "$ref": "#/entities/LiveClassComment" }, "description": "Moderated live class comments" },
+    "/notes/{noteId}": { "schema": { "$ref": "#/entities/StudyNote" }, "description": "Study material notes" },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/VideoLesson" }, "description": "Video lessons" },
+    "/notices/{noticeId}": { "schema": { "$ref": "#/entities/NoticeRecord" }, "description": "Notices, alerts, and ticker headlines" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationRecord" }, "description": "Notification center feed" },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Student attendance records" },
+    "/activity_logs/{logId}": { "schema": { "$ref": "#/entities/ActivityLogRecord" }, "description": "Admin audit trail" },
+    "/app_settings/{settingId}": { "schema": { "$ref": "#/entities/AppSettingsRecord" }, "description": "Coaching branding and system settings" }
+  }
+}

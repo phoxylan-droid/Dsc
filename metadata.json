@@ -1,0 +1,6 @@
+{
+  "name": "DSC Coaching",
+  "description": "DSC — Dheeraj Sir Coaching management app for admins, teachers, and students with bulk student import, student profiles, live ticker alerts, batch timings, live classes, notes, videos, and attendance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
